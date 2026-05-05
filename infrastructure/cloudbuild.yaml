@@ -1,0 +1,23 @@
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - infrastructure/Dockerfile
+      - -t
+      - gcr.io/$PROJECT_ID/dog-miniapp-api:$SHORT_SHA
+      - .
+  - name: gcr.io/cloud-builders/docker
+    args: [push, gcr.io/$PROJECT_ID/dog-miniapp-api:$SHORT_SHA]
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - dog-miniapp-api
+      - --image=gcr.io/$PROJECT_ID/dog-miniapp-api:$SHORT_SHA
+      - --region=asia-northeast3
+      - --platform=managed
+      - --allow-unauthenticated
+images:
+  - gcr.io/$PROJECT_ID/dog-miniapp-api:$SHORT_SHA
